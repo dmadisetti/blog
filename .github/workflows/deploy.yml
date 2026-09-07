@@ -60,8 +60,8 @@ jobs:
 
       # Ping IndexNow (Bing/Yandex/Seznam — and Bing feeds ChatGPT search) so
       # new/updated posts get crawled fast. The key file lives at docs/<key>.txt
-      # and ships to the site root. Host + URL list are derived from the live
-      # sitemap, so this auto-follows if site_url changes (e.g. readme.dm).
+      # and ships to the site root. Host + URL list are derived from site_url and
+      # the sitemap mkdocs just built, so this auto-follows if site_url changes.
       - name: Ping IndexNow
         continue-on-error: true   # discoverability is best-effort; never fail a deploy
         env:
@@ -82,20 +82,38 @@ jobs:
           export KEY_LOCATION="$SITE_URL/$INDEXNOW_KEY.txt"
           echo "Submitting for host=$HOST keyLocation=$KEY_LOCATION"
 
-          # Give Pages a moment to serve the freshly pushed sitemap.
-          for i in 1 2 3 4 5; do
-            if curl -fsSL "$SITE_URL/sitemap.xml" -o sitemap.xml; then break; fi
-            echo "sitemap not ready yet (attempt $i), waiting..."; sleep 15
-          done
-          if [ ! -s sitemap.xml ]; then
-            echo "Sitemap never appeared at $SITE_URL/sitemap.xml; nothing submitted."
-            exit 1
-          fi
+          # The payload comes from the sitemap gh-deploy JUST BUILT locally, not
+          # from the live site. Pages takes ~30s to publish, so fetching
+          # $SITE_URL/sitemap.xml here returns the PREVIOUS build — a stale 200
+          # the old retry loop accepted happily (it only retried when curl
+          # FAILED), so a brand-new post was never in the list submitted, and
+          # only got pinged whenever the next deploy happened to run.
+          test -s site/sitemap.xml || { echo "No built sitemap at site/sitemap.xml"; exit 1; }
+          grep -oE '<loc>[^<]+</loc>' site/sitemap.xml | sed -E 's#</?loc>##g' | sort -u > urls.txt
+          if [ ! -s urls.txt ]; then echo "No URLs in built sitemap; skipping."; exit 0; fi
+          echo "Fresh build lists $(wc -l < urls.txt) URLs."
 
-          # Build the IndexNow payload from the sitemap <loc> URLs (cap 10000).
+          # Still wait for Pages to serve that build before summoning crawlers —
+          # a ping they answer with a 404 is worse than one sent a minute later.
+          # "Served" = the live sitemap lists every URL the fresh build has.
+          for i in 1 2 3 4 5 6 7 8; do
+            if curl -fsSL "$SITE_URL/sitemap.xml" -o live-sitemap.xml; then
+              grep -oE '<loc>[^<]+</loc>' live-sitemap.xml | sed -E 's#</?loc>##g' | sort -u > live-urls.txt
+              MISSING=$(comm -23 urls.txt live-urls.txt | tr '\n' ' ')
+              if [ -z "$MISSING" ]; then echo "Live sitemap is current (attempt $i)."; break; fi
+              echo "Live sitemap still missing (attempt $i): $MISSING"
+            else
+              echo "Live sitemap not fetchable yet (attempt $i)."
+            fi
+            if [ "$i" -lt 8 ]; then sleep 15; fi
+          done
+          # Timed out with URLs still missing? Submit anyway — the URLs are
+          # correct either way, and a slightly early ping beats no ping.
+
+          # Build the IndexNow payload from the built sitemap's URLs (cap 10000).
           # Single-line python (stdlib only) keeps it inside the YAML block scalar.
-          PAYLOAD=$(grep -oE '<loc>[^<]+</loc>' sitemap.xml | sed -E 's#</?loc>##g' | head -n 10000 | python3 -c "import json,os,sys; urls=[l.strip() for l in sys.stdin if l.strip()]; print('' if not urls else json.dumps({'host':os.environ['HOST'],'key':os.environ['INDEXNOW_KEY'],'keyLocation':os.environ['KEY_LOCATION'],'urlList':urls}))")
-          if [ -z "$PAYLOAD" ]; then echo "No URLs in sitemap; skipping."; exit 0; fi
+          PAYLOAD=$(head -n 10000 urls.txt | python3 -c "import json,os,sys; urls=[l.strip() for l in sys.stdin if l.strip()]; print('' if not urls else json.dumps({'host':os.environ['HOST'],'key':os.environ['INDEXNOW_KEY'],'keyLocation':os.environ['KEY_LOCATION'],'urlList':urls}))")
+          if [ -z "$PAYLOAD" ]; then echo "No URLs to submit; skipping."; exit 0; fi
 
           HTTP=$(curl -sS -o /tmp/indexnow.out -w '%{http_code}' \
             -X POST "https://api.indexnow.org/IndexNow" \

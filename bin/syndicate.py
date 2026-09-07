@@ -25,6 +25,7 @@ Deps live in the optional 'publish' group:  uv sync --group publish
 from __future__ import annotations
 
 import argparse
+import html
 import os
 import re
 import sys
@@ -74,17 +75,22 @@ def _fetch_og(url: str) -> dict[str, str]:
     html_text = _http_get(url, limit=200_000).decode("utf-8", "replace")
     og: dict[str, str] = {}
     for prop in ("title", "description", "image"):
+        # Capture the opening quote and close on the SAME quote (backreference).
+        # A `[^"\']*` class instead truncates any value containing the other
+        # quote: content="Weber's law" scraped as "Weber", which shipped a card
+        # titled "Weber" / "or why you" to Bluesky.
         m = re.search(
-            rf'<meta[^>]+property=["\']og:{prop}["\'][^>]+content=["\']([^"\']*)["\']',
+            rf'<meta[^>]+property=["\']og:{prop}["\'][^>]+content=(["\'])(.*?)\1',
             html_text,
             re.I,
         ) or re.search(
-            rf'<meta[^>]+content=["\']([^"\']*)["\'][^>]+property=["\']og:{prop}["\']',
+            rf'<meta[^>]+content=(["\'])(.*?)\1[^>]+property=["\']og:{prop}["\']',
             html_text,
             re.I,
         )
         if m:
-            og[prop] = m.group(1)
+            # Values are HTML-escaped in the source (&amp;, &#39;, …).
+            og[prop] = html.unescape(m.group(2))
     return og
 
 
