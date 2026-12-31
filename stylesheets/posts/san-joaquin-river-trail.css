@@ -118,3 +118,24 @@
   margin-top: -0.8rem;
   color: var(--md-default-fg-color--light);
 }
+
+/* No elevation in the track: a wide map with the readout beside it. */
+.trail__panel--flat .trail__map {
+  flex: 0 1 auto;
+  min-width: 0;
+  width: auto;
+  aspect-ratio: auto;
+}
+
+.trail__panel--flat .trail__side {
+  justify-content: flex-end;
+}
+
+.trail__panel--flat .trail__route {
+  stroke-width: 1;
+}
+
+.trail__panel--flat .trail__dot {
+  r: 1.8px;
+  stroke-width: 0.8;
+}
