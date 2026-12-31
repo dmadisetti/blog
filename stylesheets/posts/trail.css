@@ -1,5 +1,5 @@
-/* Per-post styles for "San Joaquin River Trail" — the scroll-linked trail panel built by
-   javascripts/posts/san-joaquin-river-trail.js. */
+/* Styles for the shared scroll-linked trail panel built by
+   javascripts/posts/trail.js. */
 
 .trail__panel {
   position: sticky;

@@ -1,4 +1,6 @@
-/* Per-post behaviour for "San Joaquin River Trail" — a scroll-linked trail panel.
+/* Shared scroll-linked trail panel, used by the San Joaquin River Trail and
+   Granada posts. JS and CSS are cached for hours: when this file or trail.css
+   changes, bump the `?v=` on both in each post's front matter.
 
    Markup contract (see the post):
 
@@ -18,7 +20,7 @@
    Track JSON comes from `bin/gpx-track.mjs`: pts = [lon, lat, ele_m, dist_m,
    elapsed_s]. `data-track` is site-root-relative.
 
-   Also used by the Granada walk. A track with no elevation (nulls) gets a wide
+   A track with no elevation (nulls) gets a wide
    map and no hill profile; one with no times gets no clock. */
 (function () {
   var SVG = "http://www.w3.org/2000/svg";
