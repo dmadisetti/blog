@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // GPX -> compact track JSON for scroll-linked posts (see
-// docs/javascripts/posts/san-joaquin-river-trail.js).
+// docs/javascripts/posts/trail.js).
 //
 //   node bin/gpx-track.mjs <in.gpx> <out.json> [step_m=30] [trim_m=0]
 //

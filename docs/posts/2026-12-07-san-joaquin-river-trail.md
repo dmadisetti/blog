@@ -13,9 +13,9 @@ tags:
   - essay
   - running
 extra_css:
-  - stylesheets/posts/san-joaquin-river-trail.css
+  - stylesheets/posts/trail.css?v=1
 extra_javascript:
-  - javascripts/posts/san-joaquin-river-trail.js
+  - javascripts/posts/trail.js?v=1
 ---
 
 # San Joaquin River Trail 25k

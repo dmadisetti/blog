@@ -12,9 +12,9 @@ tags:
   - essay
   - walking
 extra_css:
-  - stylesheets/posts/san-joaquin-river-trail.css?v=2
+  - stylesheets/posts/trail.css?v=1
 extra_javascript:
-  - javascripts/posts/san-joaquin-river-trail.js?v=2
+  - javascripts/posts/trail.js?v=1
 ---
 
 # Rambling Paths through Dehesa
@@ -30,7 +30,7 @@ extra_javascript:
 I realize immediately that I've left my phone, but decide I don't care. I start "walk" on my watch and press on without knowing where I am. I often complain that the whimsy of getting lost is a bygone nuisance, but pride myself on always knowing north. As Granada's streets subtly curve and shift my sense of direction, I find humility and just stop for breakfast: tostada con jamón y tomate. The man inside is delightful. Sometimes I wonder if these interactions are a race to the bottom. Is my Spanish worse than your English? Let's find out. (Otro café más is better than just chanting “otra vez”, TIL.)
 {: data-km="0.000" }
 
-After breakfast, I realize I know where east is. I turn towards the predawn and work my way past a church and towards the slab of marble, that is The Cathedral. <span data-km="1.900">Cities seem to have areas of general magnetism.</span>
+After breakfast, I realize I know where east is. I turn towards the predawn and work my way past a church and towards the slab of marble, or The Cathedral. <span data-km="1.900">Cities seem to have areas of general magnetism.</span>
 {: data-km="1.400" }
 
 Avoiding the empty artisan street, tourist traps just starting to set, I wander on, letting Granada's arteries open to reveal hills.
@@ -42,7 +42,7 @@ The cobblestones turn towards the valley, and the River Darro that traces this s
 I'm inherently distrustful of flat places. At an intersection, I follow the cobblestones towards the castle on the mountain. Trail runners blaze up, and I walk past a couple complaining about the steepness. A few pigeons walk with me, I guess deciding these steps are equivalent to flight.
 {: data-km="3.400" }
 
-Why aren't forts built on the very tops of mountains? Surely you want the best viewpoint? I'm woefully unresearched, and only when I reach the information section, with its roads paved for tour buses, do I realize this is the entrance to the Alhambra, the Moorish fort of renown, jewel of Granada and place I failed to secure online tickets.
+Why aren't forts built on the very tops of mountains? Surely you want the best viewpoint? I'm woefully unresearched, and only when I reach the information section, with its roads paved for tour buses, do I realize this is the entrance to the Alhambra, the Moorish fort of renown, jewel of Granada and site of my failed attempt at online tickets.
 
 The info desk dissuades me from even trying for tickets, and when I ask where I might find an interesting walk, they direct me down the hill to another information desk. No paper maps in this digital world.
 {: data-km="4.300" }
