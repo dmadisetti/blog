@@ -1,6 +1,7 @@
 ---
 # Scroll panel: each `data-km` is where the walker is when that text starts
-# (track: docs/assets/granada.json, built by bin/gpx-track.mjs).
+# (track: docs/assets/granada.json, built by bin/gpx-track.mjs; elevation merged
+# in afterwards from the full GPX, same points and distances).
 title: Rambling Paths through Dehesa
 description: I promised a sunrise photo that I didn't deliver
 slug: rambling-paths-through-dehesa
