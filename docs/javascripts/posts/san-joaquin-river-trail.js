@@ -16,7 +16,10 @@
    last, the panel sits in fog.
 
    Track JSON comes from `bin/gpx-track.mjs`: pts = [lon, lat, ele_m, dist_m,
-   elapsed_s]. `data-track` is site-root-relative. */
+   elapsed_s]. `data-track` is site-root-relative.
+
+   Also used by the Granada walk. A track with no elevation (nulls) gets a wide
+   map and no hill profile; one with no times gets no clock. */
 (function () {
   var SVG = "http://www.w3.org/2000/svg";
   // javascripts/posts/<this>.js -> site root
@@ -32,6 +35,8 @@
   function build(root, panel, track) {
     var pts = track.pts;
     var total = pts[pts.length - 1][3];
+    var hasEle = pts[0][2] !== null;
+    var hasTime = track.t0 !== null;
 
     // --- map: local equirectangular projection, north up -------------------
     var lon0 = Infinity, lon1 = -Infinity, lat0 = Infinity, lat1 = -Infinity;
@@ -43,6 +48,9 @@
     });
     var kx = Math.cos(((lat0 + lat1) / 2) * Math.PI / 180);
     var w = (lon1 - lon0) * kx, h = lat1 - lat0, span = Math.max(w, h), pad = 8;
+    // Square beside a profile; cropped to the route's own shape without one.
+    var top = hasEle ? 0 : (span - h) / 2 / span * (100 - 2 * pad);
+    var viewBox = "0 " + top.toFixed(2) + " 100 " + (100 - 2 * top).toFixed(2);
     function mx(lon) { return pad + ((lon - lon0) * kx + (span - w) / 2) / span * (100 - 2 * pad); }
     function my(lat) { return pad + ((lat1 - lat) + (span - h) / 2) / span * (100 - 2 * pad); }
     function px(d) { return d / total * 100; }
@@ -62,7 +70,8 @@
     }
 
     panel.textContent = "";
-    var map = el("svg", { viewBox: "0 0 100 100", class: "trail__map", "aria-hidden": "true" }, panel);
+    panel.classList.toggle("trail__panel--flat", !hasEle);
+    var map = el("svg", { viewBox: viewBox, class: "trail__map", "aria-hidden": "true" }, panel);
     el("path", { d: mapPath(pts.length), class: "trail__route" }, map);
     var mapDone = el("path", { d: "", class: "trail__route trail__route--done" }, map);
     var mapDot = el("circle", { r: 3.2, class: "trail__dot" }, map);
@@ -71,15 +80,18 @@
     side.className = "trail__side";
     panel.appendChild(side);
 
-    var wrap = document.createElement("div");
-    wrap.className = "trail__profile";
-    side.appendChild(wrap);
-    var prof = el("svg", { viewBox: "0 0 100 100", preserveAspectRatio: "none", "aria-hidden": "true" }, wrap);
-    el("path", { d: profilePath(pts.length), class: "trail__hill" }, prof);
-    var profDone = el("path", { d: "", class: "trail__hill trail__hill--done" }, prof);
-    var profDot = document.createElement("span");
-    profDot.className = "trail__pin";
-    wrap.appendChild(profDot);
+    var profDone, profDot;
+    if (hasEle) {
+      var wrap = document.createElement("div");
+      wrap.className = "trail__profile";
+      side.appendChild(wrap);
+      var prof = el("svg", { viewBox: "0 0 100 100", preserveAspectRatio: "none", "aria-hidden": "true" }, wrap);
+      el("path", { d: profilePath(pts.length), class: "trail__hill" }, prof);
+      profDone = el("path", { d: "", class: "trail__hill trail__hill--done" }, prof);
+      profDot = document.createElement("span");
+      profDot.className = "trail__pin";
+      wrap.appendChild(profDot);
+    }
 
     var read = document.createElement("div");
     read.className = "trail__readout";
@@ -138,13 +150,15 @@
       mapDot.setAttribute("cx", x.toFixed(2));
       mapDot.setAttribute("cy", y.toFixed(2));
       mapDone.setAttribute("d", mapPath(cur.i + 1) + "L" + x.toFixed(2) + " " + y.toFixed(2));
-      profDone.setAttribute("d", profilePath(cur.i + 1, [px(p[3]), py(p[2])]));
-      profDot.style.left = px(p[3]) + "%";
-      profDot.style.top = py(p[2]) + "%";
+      if (hasEle) {
+        profDone.setAttribute("d", profilePath(cur.i + 1, [px(p[3]), py(p[2])]));
+        profDot.style.left = px(p[3]) + "%";
+        profDot.style.top = py(p[2]) + "%";
+      }
       read.textContent =
-        (dist / 1000).toFixed(1) + " km · " +
-        Math.round(p[2]) + " m · " +
-        clock.format(new Date((track.t0 + p[4]) * 1000));
+        (dist / 1000).toFixed(1) + " km" +
+        (hasEle ? " · " + Math.round(p[2]) + " m" : "") +
+        (hasTime ? " · " + clock.format(new Date((track.t0 + p[4]) * 1000)) : "");
     }
 
     var queued = false;

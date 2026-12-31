@@ -2,18 +2,23 @@
 // GPX -> compact track JSON for scroll-linked posts (see
 // docs/javascripts/posts/san-joaquin-river-trail.js).
 //
-//   node bin/gpx-track.mjs <in.gpx> <out.json> [step_m=30]
+//   node bin/gpx-track.mjs <in.gpx> <out.json> [step_m=30] [trim_m=0]
+//
+// trim_m drops the ends of the track that lie within that radius of the first
+// and last points; distances still count from the original start. A track with
+// no elevation or time gets null in those fields.
 //
 // Keeps position, elevation, distance and elapsed time only; heart rate and
 // the other Garmin extensions are deliberately dropped.
 import fs from "node:fs";
 
-const [src, out, stepArg] = process.argv.slice(2);
+const [src, out, stepArg, trimArg] = process.argv.slice(2);
 if (!src || !out) {
-  console.error("usage: gpx-track.mjs <in.gpx> <out.json> [step_m]");
+  console.error("usage: gpx-track.mjs <in.gpx> <out.json> [step_m] [trim_m]");
   process.exit(1);
 }
 const step = Number(stepArg ?? 30);
+const trim = Number(trimArg ?? 0);
 const xml = fs.readFileSync(src, "utf8");
 
 const pts = [];
@@ -48,15 +53,26 @@ const ele = pts.map((_, i) => {
   for (let j = Math.max(0, i - 5); j <= Math.min(pts.length - 1, i + 5); j++) {
     if (!Number.isNaN(pts[j].ele)) { s += pts[j].ele; n++; }
   }
-  return n ? s / n : 0;
+  return n ? s / n : null;
 });
 
-const t0 = pts[0].t;
+const metres = (a, b) =>
+  R * Math.hypot((b.lat - a.lat) * rad, (b.lon - a.lon) * rad * Math.cos(a.lat * rad));
+let first = 0;
+let end = pts.length - 1;
+if (trim > 0) {
+  while (first < end && metres(pts[0], pts[first]) < trim) first++;
+  while (end > first && metres(pts[pts.length - 1], pts[end]) < trim) end--;
+  if (first >= end) throw new Error("trim_m removes the whole track");
+}
+
+const t0 = Number.isNaN(pts[0].t) ? null : pts[0].t;
 const keep = [];
 let next = 0;
 pts.forEach((p, i) => {
-  if (p.d >= next || i === pts.length - 1) {
-    keep.push([+p.lon.toFixed(5), +p.lat.toFixed(5), Math.round(ele[i]), Math.round(p.d), Math.round(p.t - t0)]);
+  if (i < first || i > end) return;
+  if (p.d >= next || i === end) {
+    keep.push([+p.lon.toFixed(5), +p.lat.toFixed(5), ele[i] === null ? null : Math.round(ele[i]), Math.round(p.d), t0 === null ? null : Math.round(p.t - t0)]);
     next = p.d + step;
   }
 });
